@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Welcome, {{ session.username }}. Here is a summary of every log file you have uploaded.</p>
+
+{% set s = data.stats %}
+<section class="stats">
+  <div class="stat"><span class="stat-label">Log files</span><span class="stat-value">{{ s.files }}</span></div>
+  <div class="stat"><span class="stat-label">Total login events</span><span class="stat-value">{{ s.total }}</span></div>
+  <div class="stat"><span class="stat-label">Successful logins</span><span class="stat-value good">{{ s.success }}</span></div>
+  <div class="stat"><span class="stat-label">Failed logins</span><span class="stat-value bad">{{ s.failed }}</span></div>
+  <div class="stat"><span class="stat-label">Failure rate</span><span class="stat-value">{{ s.failure_rate }}%</span></div>
+  <div class="stat"><span class="stat-label">Unique IP addresses</span><span class="stat-value">{{ s.unique_ips }}</span></div>
+  <div class="stat"><span class="stat-label">Open alerts</span><span class="stat-value warn">{{ s.open_alerts }}</span></div>
+</section>
+
+{% if s.total == 0 %}
+  <div class="empty">
+    <p>No data yet.</p>
+    <a class="btn" href="{{ url_for('upload') }}">Upload a log file</a>
+  </div>
+{% else %}
+  <script type="application/json" id="chart-data">{{ data.chart|tojson }}</script>
+
+  <div id="chart-missing" class="flash error" hidden>
+    Charts need the Chart.js file. Download it once (see the README steps) and refresh this page.
+  </div>
+
+  <section class="charts">
+    <div class="card">
+      <h2>Login outcomes</h2>
+      <div class="chart-box"><canvas id="chartOutcome"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Top IPs by failed logins</h2>
+      <div class="chart-box"><canvas id="chartTopIps"></canvas></div>
+    </div>
+    <div class="card card-wide">
+      <h2>Logins per hour (latest 24 hours with data)</h2>
+      <div class="chart-box"><canvas id="chartTimeline"></canvas></div>
+    </div>
+  </section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent alerts</h2>
+    <a href="{{ url_for('alerts_page') }}">View all</a>
+  </div>
+  {% if data.recent_alerts %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>IP address</th><th>Failed logins</th><th>First seen</th><th>Severity</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for a in data.recent_alerts %}
+        <tr>
+          <td>{{ a.alert_id }}</td>
+          <td>{{ a.ip_address }}</td>
+          <td>{{ a.failed_count }}</td>
+          <td>{{ a.first_seen }}</td>
+          <td><span class="badge sev-{{ a.severity|lower }}">{{ a.severity }}</span></td>
+          <td><span class="badge st-{{ a.status|lower }}">{{ a.status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No alerts yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

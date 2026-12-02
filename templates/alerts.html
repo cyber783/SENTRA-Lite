@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+
+{% block content %}
+<h1>Security alerts</h1>
+<p class="muted">Each alert means one IP address failed to log in too many times in a short period.</p>
+
+<div class="tabs">
+  <a href="{{ url_for('alerts_page') }}" class="{{ 'active' if not current }}">All ({{ counts['All'] }})</a>
+  {% for s in statuses %}
+    <a href="{{ url_for('alerts_page', status=s) }}" class="{{ 'active' if current == s }}">{{ s }} ({{ counts[s] }})</a>
+  {% endfor %}
+</div>
+
+<section class="card">
+  {% if alerts %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>IP address</th><th>Failed logins</th><th>First seen</th><th>Last seen</th>
+            <th>Severity</th><th>Status</th><th>Source file</th><th>Change status</th></tr>
+      </thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr>
+          <td>{{ a.alert_id }}</td>
+          <td>{{ a.ip_address }}</td>
+          <td>{{ a.failed_count }}</td>
+          <td>{{ a.first_seen }}</td>
+          <td>{{ a.last_seen }}</td>
+          <td><span class="badge sev-{{ a.severity|lower }}">{{ a.severity }}</span></td>
+          <td><span class="badge st-{{ a.status|lower }}">{{ a.status }}</span></td>
+          <td>{{ a.original_name }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('update_alert', alert_id=a.alert_id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="current" value="{{ current }}">
+              <select name="status" aria-label="New status for alert {{ a.alert_id }}">
+                {% for s in statuses %}
+                  <option value="{{ s }}" {{ 'selected' if s == a.status }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-small">Save</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No alerts to show.{% if not current %} <a href="{{ url_for('upload') }}">Upload a log file</a> to start.{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

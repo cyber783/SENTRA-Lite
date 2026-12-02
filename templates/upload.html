@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Upload Logs{% endblock %}
+
+{% block content %}
+<h1>Upload security log</h1>
+<p class="muted">Upload a log file. SENTRA Lite checks it, reads every line, and raises an alert when one IP address has
+  <strong>{{ threshold }} or more failed logins within {{ window }} minutes</strong>.</p>
+
+<section class="card">
+  <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="logfile">Log file (.log or .txt, maximum {{ max_mb }} MB)</label>
+    <input type="file" id="logfile" name="logfile" accept=".log,.txt" required>
+    <button type="submit" class="btn">Upload and analyse</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Expected log format</h2>
+  <p class="muted">One event per line. Lines starting with # and blank lines are ignored.</p>
+<pre>2026-12-01 10:15:32 | LOGIN_FAILED  | user=admin | ip=192.0.2.10
+2026-12-01 10:16:01 | LOGIN_SUCCESS | user=riya  | ip=10.0.0.25</pre>
+</section>
+
+<section class="card">
+  <h2>Uploaded files</h2>
+  {% if files %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>File name</th><th>Uploaded</th><th>By</th><th>Valid lines</th><th>Invalid lines</th><th>Alerts</th><th></th></tr></thead>
+      <tbody>
+      {% for f in files %}
+        <tr>
+          <td>{{ f.file_id }}</td>
+          <td>{{ f.original_name }}</td>
+          <td>{{ f.uploaded_at }}</td>
+          <td>{{ f.uploaded_by }}</td>
+          <td>{{ f.valid_lines }}</td>
+          <td>{{ f.invalid_lines }}</td>
+          <td>{{ f.alert_count }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_file', file_id=f.file_id) }}"
+                  data-confirm="Delete this file and all its events and alerts?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">Nothing uploaded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
