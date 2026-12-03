@@ -1,0 +1,21 @@
+# SENTRA Lite synthetic demo log - attempts to log in as admin
+# All names and IP addresses are fictional (documentation ranges 192.0.2.x, 198.51.100.x, 203.0.113.x).
+2026-12-03 01:10:02 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:09 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:15 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:22 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:30 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:37 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:44 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:10:51 | LOGIN_FAILED | user=admin | ip=192.0.2.50
+2026-12-03 01:11:03 | LOGIN_FAILED | user=root | ip=198.51.100.23
+2026-12-03 01:11:10 | LOGIN_FAILED | user=administrator | ip=198.51.100.23
+2026-12-03 01:11:18 | LOGIN_FAILED | user=admin | ip=198.51.100.23
+2026-12-03 01:11:25 | LOGIN_FAILED | user=test | ip=198.51.100.23
+2026-12-03 01:11:33 | LOGIN_FAILED | user=admin | ip=198.51.100.23
+2026-12-03 01:11:40 | LOGIN_FAILED | user=guest | ip=198.51.100.23
+2026-12-03 01:12:05 | LOGIN_FAILED | user=admin | ip=203.0.113.99
+2026-12-03 01:12:20 | LOGIN_FAILED | user=admin | ip=203.0.113.99
+2026-12-03 01:12:35 | LOGIN_FAILED | user=admin | ip=203.0.113.99
+2026-12-03 09:30:00 | LOGIN_SUCCESS | user=admin | ip=10.0.0.11
+2026-12-03 09:45:12 | LOGIN_FAILED | user=admin | ip=10.0.0.11

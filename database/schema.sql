@@ -43,3 +43,15 @@ CREATE TABLE IF NOT EXISTS alerts (
 
 CREATE INDEX IF NOT EXISTS idx_events_file ON log_events (file_id);
 CREATE INDEX IF NOT EXISTS idx_events_ip   ON log_events (ip_address);
+
+
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    attempt_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    ip_address     TEXT    NOT NULL,
+    username_tried TEXT    NOT NULL,
+    success        INTEGER NOT NULL CHECK (success IN (0, 1)),
+    attempted_at   TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip_address, attempted_at);

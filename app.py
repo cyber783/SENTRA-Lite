@@ -12,6 +12,8 @@ from werkzeug.utils import secure_filename
 
 import config
 from db import get_connection
+import login_guard
+import login_guard
 from services import repository
 from services.detector import detect_repeated_failures
 from services.log_parser import parse_log_text
@@ -111,18 +113,29 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
+        ip = request.remote_addr or "unknown"
+        threshold = app.config["LOGIN_LOCKOUT_THRESHOLD"]
+        minutes = app.config["LOGIN_LOCKOUT_MINUTES"]
 
         conn = get_connection()
         try:
+            # Refuse the attempt before checking the password at all
+            if login_guard.is_locked(conn, ip, threshold, minutes):
+                flash("Too many failed attempts from this device. "
+                      "Please wait {} minutes and try again.".format(minutes), "error")
+                return render_template("login.html"), 429
+
             admin = conn.execute(
                 "SELECT admin_id, username, password_hash "
                 "FROM admins WHERE username = ?",
                 (username,),
             ).fetchone()
+            ok = admin is not None and check_password_hash(admin["password_hash"], password)
+            login_guard.record_attempt(conn, ip, username, ok)   # every attempt is recorded
         finally:
             conn.close()
 
-        if admin is not None and check_password_hash(admin["password_hash"], password):
+        if ok:
             session.clear()                       # start a fresh session
             session["admin_id"] = admin["admin_id"]
             session["username"] = admin["username"]
@@ -148,10 +161,11 @@ def dashboard():
     conn = get_connection()
     try:
         data = repository.get_dashboard_data(conn)
+        data["login_alerts"] = login_guard.suspicious_logins(
+            conn, app.config["LOGIN_LOCKOUT_THRESHOLD"], app.config["LOGIN_LOCKOUT_MINUTES"])
     finally:
         conn.close()
     return render_template("dashboard.html", data=data)
-
 
 # =====================================================================
 # Upload, parse and detect

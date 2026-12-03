@@ -44,6 +44,28 @@
   </section>
 {% endif %}
 
+{% if data.login_alerts %}
+<section class="card">
+  <h2>Admin login warnings</h2>
+  <p class="muted">These device addresses failed to log in as admin too many times recently and are temporarily blocked.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>IP address</th><th>Failed attempts</th><th>Last attempt (UTC)</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for w in data.login_alerts %}
+        <tr>
+          <td>{{ w.ip_address }}</td>
+          <td>{{ w.failures }}</td>
+          <td>{{ w.last_try }}</td>
+          <td><span class="badge sev-high">Blocked</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
 <section class="card">
   <div class="card-head">
     <h2>Recent alerts</h2>

@@ -25,3 +25,10 @@ MAX_CONTENT_LENGTH = MAX_UPLOAD_BYTES + 64 * 1024   # Flask rejects bigger reque
 # within WINDOW_MINUTES minutes.
 FAILED_LOGIN_THRESHOLD = 5
 WINDOW_MINUTES = 10
+
+
+# ---------- Admin login protection ----------
+# Block an IP after LOGIN_LOCKOUT_THRESHOLD failed admin logins
+# within LOGIN_LOCKOUT_MINUTES minutes.
+LOGIN_LOCKOUT_THRESHOLD = 5
+LOGIN_LOCKOUT_MINUTES = 5
